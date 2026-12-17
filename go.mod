@@ -1,6 +1,6 @@
 module github.com/ethan-kane-ops/scale-sentry
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/HdrHistogram/hdrhistogram-go v1.4.0
@@ -13,7 +13,7 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/valyala/fasthttp v1.81.0
 	go.uber.org/goleak v1.3.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 	golang.org/x/vuln v1.10.0
 	google.golang.org/grpc v1.85.0
 	gotest.tools/gotestsum v1.13.0
