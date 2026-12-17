@@ -1,7 +1,7 @@
 # One Dockerfile, three images. Pass --build-arg CMD=<name> to select the
 # binary (scale-sentry | loadgen | observer); the justfile docker-build
 # recipe builds all three.
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine@sha256:30b1e546a9c7fa3b747c2bdba3a0c7bdf3a02ebb4c5b8405d2f948d7e8aac4ec AS build
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe AS build
 ARG TARGETOS
 ARG TARGETARCH
 ARG CMD=scale-sentry
