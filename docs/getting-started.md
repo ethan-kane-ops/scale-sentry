@@ -38,8 +38,8 @@ Reading the CRD out of the chart keeps the two in lockstep. Add `--version X.Y.Z
 | Image | Role |
 |---|---|
 | `ghcr.io/ethan-kane-ops/scale-sentry` | controller |
-| `ghcr.io/ethan-kane-ops/scale-sentry-loadgen` | load generator job |
-| `ghcr.io/ethan-kane-ops/scale-sentry-observer` | observer job |
+| `ghcr.io/ethan-kane-ops/scale-sentry-loadgen` | load generator container |
+| `ghcr.io/ethan-kane-ops/scale-sentry-observer` | observer sidecar |
 
 All images are multi-arch (`linux/amd64`, `linux/arm64`).
 

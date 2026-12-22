@@ -25,16 +25,16 @@ It is a [kubebuilder](https://book.kubebuilder.io/) v4 controller built on `cont
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="scale-sentry architecture: the controller reconciles a ScaleValidation CR, spawns loadgen and observer Jobs against the target, and writes the verdict back to the CR status" src="docs/assets/architecture-light.svg">
+  <img alt="scale-sentry architecture: the controller reconciles a ScaleValidation CR and creates one Job pod, where a loadgen container drives traffic at the target and an observer sidecar correlates errors with EndpointSlice updates; the controller reads the verdict and writes it to the CR status" src="docs/assets/architecture-light.svg">
 </picture>
 
 The full run lifecycle, keyed to the Events the controller emits, is on the
 [Events](https://ethan-kane-ops.github.io/scale-sentry/events/) page.
 
 1. Controller reconciles a `ScaleValidation` CR, resolving its `targetRef` and computing dynamic load characteristics.
-2. Two jobs are spawned: a Loadgen that drives traffic and an Observer that watches cluster state and scrapes cgroup metrics.
+2. One Job is created, running a Loadgen container that drives traffic and an Observer native sidecar that watches cluster state and scrapes cgroup metrics. The two share an `emptyDir` for the Loadgen's result file.
 3. The Loadgen drives HTTP/1.1, HTTP/2, or gRPC traffic through the configured network path (`ClusterIP`, `Ingress`, or `Gateway`).
-4. The Observer correlates the Loadgen request log with EndpointSlice updates and emits a structured verdict.
+4. The Observer correlates the Loadgen request log with EndpointSlice updates and prints a structured report to its container log, which the controller reads.
 5. The verdict is written back to the CR's `status` subresource, including HPA latency, throttling, leakage diagnostics, and a pass / fail / warning band. Lifecycle Events narrate each transition for `kubectl describe`.
 
 ---
@@ -48,7 +48,7 @@ The full run lifecycle, keyed to the Events the controller emits, is on the
 - **Endpoint targeting modes**, three target resolution strategies (`ServiceDefault`, `AutoDiscoverProbe`, `CustomPath`), three network paths (`ClusterIP`, `Ingress`, `Gateway`), and an optional `host` override to isolate scaling bottlenecks from edge bottlenecks.
 - **Chaos disruption**, optionally terminates a healthy replica at peak load to test `terminationGracePeriodSeconds`, `preStop` hooks, and EndpointSlice propagation delays.
 - **Lifecycle Events**, the controller narrates every run transition, so `kubectl describe scalevalidation` explains a failure without log spelunking. See [events](docs/events.md).
-- **Clean teardown**, deleting a CR mid-run terminates its loadgen and observer Jobs via finalizer instead of leaving them burning traffic.
+- **Clean teardown**, deleting a CR mid-run terminates its validation Job (loadgen container and observer sidecar) via finalizer instead of leaving them burning traffic.
 - **TLS-aware loadgen**, custom CA bundles from a ConfigMap or opt-in `insecureSkipVerify` for self-signed edges.
 - **Diagnostic suite**:
   - **Readiness lag analyzer**, measures `PodRunning` → `PodReady` delta to detect sparse probe sampling.
@@ -128,8 +128,8 @@ kubectl annotate deployment/payment-service \
 Available container images:
 
 - `ghcr.io/ethan-kane-ops/scale-sentry`, controller
-- `ghcr.io/ethan-kane-ops/scale-sentry-loadgen`, load generator job
-- `ghcr.io/ethan-kane-ops/scale-sentry-observer`, observer job
+- `ghcr.io/ethan-kane-ops/scale-sentry-loadgen`, load generator container
+- `ghcr.io/ethan-kane-ops/scale-sentry-observer`, observer sidecar
 
 All images are multi-arch (`linux/amd64`, `linux/arm64`).
 

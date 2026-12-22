@@ -2,7 +2,7 @@
 
 ## Pod Security Admission
 
-All three workloads scale-sentry runs (the controller Deployment, the loadgen Job, and the observer sidecar Job) are compatible with the [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/) **Restricted** profile out of the box. You can safely label any namespace the controller or its Jobs run in with:
+All three workloads scale-sentry runs (the controller Deployment, and the loadgen container and observer sidecar of the validation Job) are compatible with the [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/) **Restricted** profile out of the box. You can safely label any namespace the controller or its validation Jobs run in with:
 
 ```yaml
 metadata:
@@ -35,8 +35,8 @@ The controller manager runs cluster-wide because `ScaleValidation` Jobs can targ
 | ---------------------------------- | ----------------------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
 | `validation.scale-sentry.ek.co`    | `scalevalidations`                  | get, list, watch, create, update, patch                | Reconcile the CR.                                     |
 | `validation.scale-sentry.ek.co`    | `scalevalidations/status`           | get, update, patch                                     | Write phase, conditions, and the verdict report.      |
-| `validation.scale-sentry.ek.co`    | `scalevalidations/finalizers`       | update                                                 | Garbage-collect Jobs when a CR is deleted.            |
-| `batch`                            | `jobs`                              | get, list, watch, create, delete                       | Spawn and clean up the loadgen / observer Job.        |
+| `validation.scale-sentry.ek.co`    | `scalevalidations/finalizers`       | update                                                 | Garbage-collect the validation Job when a CR is deleted.            |
+| `batch`                            | `jobs`                              | get, list, watch, create, delete                       | Spawn and clean up the validation Job.               |
 | `apps`                             | `deployments`, `replicasets`, `statefulsets` | get, list, watch                              | Resolve `targetRef` and the AutoDiscoverProbe path.   |
 | `apps`                             | `*/scale` for those three           | get                                                    | Read the target's replica count and pod selector.     |
 | `""` (core)                        | `pods`                              | get, list, watch                                       | Discover loadgen + observer pods to surface progress. |
@@ -49,7 +49,7 @@ Source: [`config/rbac/role.yaml`](https://github.com/ethan-kane-ops/scale-sentry
 
 ### Observer `Role` (namespace-scoped)
 
-The observer Job runs alongside the workload it is validating, so it gets a `Role` (not a `ClusterRole`) bound only inside that namespace.
+The observer sidecar runs alongside the workload it is validating, so it gets a `Role` (not a `ClusterRole`) bound only inside that namespace.
 
 | Resource                                   | Verbs           | Reason                                              |
 | ------------------------------------------ | --------------- | --------------------------------------------------- |

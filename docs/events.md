@@ -16,7 +16,7 @@ sequenceDiagram
     actor User
     participant CR as ScaleValidation
     participant C as Controller
-    participant L as Loadgen Job
+    participant L as Loadgen container
     participant O as Observer
     participant T as Target + HPA
 
@@ -40,7 +40,7 @@ sequenceDiagram
     end
     opt Delete mid-run
         User->>CR: kubectl delete
-        Note over C,L: FinalizerDraining (Normal), child Jobs torn down
+        Note over C,L: FinalizerDraining (Normal), validation Job torn down
     end
 ```
 
@@ -52,7 +52,7 @@ The controller writes exactly **eleven** reasons. They are stable strings; alert
 
 | Reason                  | Type    | When fired                                                                       |
 |-------------------------|---------|----------------------------------------------------------------------------------|
-| `LoadgenJobCreated`     | Normal  | The reconciler successfully created the loadgen Job for this CR.                 |
+| `LoadgenJobCreated`     | Normal  | The reconciler successfully created the validation Job for this CR.                  |
 | `LoadgenJobFailed`      | Warning | The Job's pod terminated non-zero; the load run produced no usable result file.  |
 | `LoadgenJobVanished`    | Warning | The Job referenced by status disappeared (manual delete, owner GC). Reset state. |
 | `TargetReadyTimeout`    | Warning | The target Deployment did not reach ready state before SLA + grace expired.      |
@@ -60,7 +60,7 @@ The controller writes exactly **eleven** reasons. They are stable strings; alert
 | `VerdictPass`           | Normal  | SLA met, traffic integrity intact. Terminal success.                             |
 | `VerdictFail`           | Warning | SLA breached or traffic-integrity check failed. Terminal failure.                |
 | `RunErrored`            | Warning | The reconciler hit a non-recoverable error (e.g. API server unreachable).        |
-| `FinalizerDraining`     | Normal  | A user-initiated delete is in-flight; the finalizer is tearing down child Jobs.  |
+| `FinalizerDraining`     | Normal  | A user-initiated delete is in-flight; the finalizer is tearing down the validation Job. |
 | `ChaosInjected`         | Normal  | `spec.disruption` deleted one healthy target pod at the trigger point.           |
 | `ChaosSkipped`          | Warning | Disruption was configured but fewer than `minReplicasForChaos` replicas were healthy. |
 

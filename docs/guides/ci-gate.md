@@ -34,7 +34,7 @@ Notes on the mechanics:
   ```
 
 - `kubectl wait` still times out if the controller never reaches a verdict at all (a stuck target, a controller that is down). Size `--timeout` as `spec.sla` + warmup + load duration + scheduling slack. A 90s SLA run typically completes in a few minutes; 15m is a generous ceiling.
-- Clean up with `kubectl delete scalevalidation payment-canary`. Deleting mid-run is safe: a finalizer tears down the loadgen and observer Jobs.
+- Clean up with `kubectl delete scalevalidation payment-canary`. Deleting mid-run is safe: a finalizer tears down the validation Job.
 
 ## GitHub Actions example
 
