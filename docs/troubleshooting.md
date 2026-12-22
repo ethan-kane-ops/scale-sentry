@@ -79,7 +79,7 @@ Common causes:
 
 ## Jobs rejected in PSA `restricted` namespaces
 
-The loadgen and observer Jobs ship Pod Security Admission Restricted-compliant security contexts (non-root, seccomp, dropped capabilities), so `restricted`-enforcing namespaces are supported on chart >= 0.2.1. If a Job is still rejected, check for namespace-level policy engines (Kyverno, Gatekeeper) with rules beyond PSA, and read the Job's `kubectl describe` for the exact admission message.
+The validation Job's loadgen and observer containers ship Pod Security Admission Restricted-compliant security contexts (non-root, seccomp, dropped capabilities), so `restricted`-enforcing namespaces are supported on chart >= 0.2.1. If a Job is still rejected, check for namespace-level policy engines (Kyverno, Gatekeeper) with rules beyond PSA, and read the Job's `kubectl describe` for the exact admission message.
 
 ## Verdict is `Unknown`
 

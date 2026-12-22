@@ -48,7 +48,7 @@ The full run lifecycle, keyed to the Events the controller emits, is on the
 - **Endpoint targeting modes**, three target resolution strategies (`ServiceDefault`, `AutoDiscoverProbe`, `CustomPath`), three network paths (`ClusterIP`, `Ingress`, `Gateway`), and an optional `host` override to isolate scaling bottlenecks from edge bottlenecks.
 - **Chaos disruption**, optionally terminates a healthy replica at peak load to test `terminationGracePeriodSeconds`, `preStop` hooks, and EndpointSlice propagation delays.
 - **Lifecycle Events**, the controller narrates every run transition, so `kubectl describe scalevalidation` explains a failure without log spelunking. See [events](docs/events.md).
-- **Clean teardown**, deleting a CR mid-run terminates its loadgen and observer Jobs via finalizer instead of leaving them burning traffic.
+- **Clean teardown**, deleting a CR mid-run terminates its validation Job (loadgen container and observer sidecar) via finalizer instead of leaving them burning traffic.
 - **TLS-aware loadgen**, custom CA bundles from a ConfigMap or opt-in `insecureSkipVerify` for self-signed edges.
 - **Diagnostic suite**:
   - **Readiness lag analyzer**, measures `PodRunning` → `PodReady` delta to detect sparse probe sampling.
@@ -128,8 +128,8 @@ kubectl annotate deployment/payment-service \
 Available container images:
 
 - `ghcr.io/ethan-kane-ops/scale-sentry`, controller
-- `ghcr.io/ethan-kane-ops/scale-sentry-loadgen`, load generator job
-- `ghcr.io/ethan-kane-ops/scale-sentry-observer`, observer job
+- `ghcr.io/ethan-kane-ops/scale-sentry-loadgen`, load generator container
+- `ghcr.io/ethan-kane-ops/scale-sentry-observer`, observer sidecar
 
 All images are multi-arch (`linux/amd64`, `linux/arm64`).
 
