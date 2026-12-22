@@ -25,7 +25,7 @@ It is a [kubebuilder](https://book.kubebuilder.io/) v4 controller built on `cont
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="scale-sentry architecture: the controller reconciles a ScaleValidation CR, spawns loadgen and observer Jobs against the target, and writes the verdict back to the CR status" src="docs/assets/architecture-light.svg">
+  <img alt="scale-sentry architecture: the controller reconciles a ScaleValidation CR and creates one Job pod, where a loadgen container drives traffic at the target and an observer sidecar correlates errors with EndpointSlice updates; the controller reads the verdict and writes it to the CR status" src="docs/assets/architecture-light.svg">
 </picture>
 
 The full run lifecycle, keyed to the Events the controller emits, is on the
