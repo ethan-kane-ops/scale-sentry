@@ -32,9 +32,9 @@ The full run lifecycle, keyed to the Events the controller emits, is on the
 [Events](https://ethan-kane-ops.github.io/scale-sentry/events/) page.
 
 1. Controller reconciles a `ScaleValidation` CR, resolving its `targetRef` and computing dynamic load characteristics.
-2. Two jobs are spawned: a Loadgen that drives traffic and an Observer that watches cluster state and scrapes cgroup metrics.
+2. One Job is created, running a Loadgen container that drives traffic and an Observer native sidecar that watches cluster state and scrapes cgroup metrics. The two share an `emptyDir` for the Loadgen's result file.
 3. The Loadgen drives HTTP/1.1, HTTP/2, or gRPC traffic through the configured network path (`ClusterIP`, `Ingress`, or `Gateway`).
-4. The Observer correlates the Loadgen request log with EndpointSlice updates and emits a structured verdict.
+4. The Observer correlates the Loadgen request log with EndpointSlice updates and prints a structured report to its container log, which the controller reads.
 5. The verdict is written back to the CR's `status` subresource, including HPA latency, throttling, leakage diagnostics, and a pass / fail / warning band. Lifecycle Events narrate each transition for `kubectl describe`.
 
 ---
